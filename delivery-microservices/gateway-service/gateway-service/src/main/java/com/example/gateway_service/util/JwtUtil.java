@@ -3,6 +3,7 @@ package com.example.gateway_service.util;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
@@ -10,15 +11,14 @@ import java.security.Key;
 @Component
 public class JwtUtil {
 
-    // ⚠️ ATTENTION : DOIT ÊTRE EXACTEMENT LA MÊME CLÉ QUE DANS IDENTITY-SERVICE
-    public static final String SECRET = "5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437";
+    // Clé Base64 partagée par gateway-service et identity-service, fournie par JWT_SECRET.
+    private final Key signKey;
 
-    public void validateToken(final String token) {
-        Jwts.parserBuilder().setSigningKey(getSignKey()).build().parseClaimsJws(token);
+    public JwtUtil(@Value("${jwt.secret}") String secret) {
+        this.signKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
     }
 
-    private Key getSignKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET);
-        return Keys.hmacShaKeyFor(keyBytes);
+    public void validateToken(final String token) {
+        Jwts.parserBuilder().setSigningKey(signKey).build().parseClaimsJws(token);
     }
 }

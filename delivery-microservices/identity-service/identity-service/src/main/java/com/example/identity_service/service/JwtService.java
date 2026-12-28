@@ -4,6 +4,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.security.Key;
@@ -14,12 +15,15 @@ import java.util.Map;
 @Service
 public class JwtService {
 
-    // Clé secrète (générée aléatoirement en Hex 256 bits pour la sécurité)
-    // NE LA PERDS PAS, C'EST LA SEULE PREUVE DE SECURITÉ
-    public static final String SECRET = "5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437";
+    // Clé Base64 partagée par gateway-service et identity-service, fournie par JWT_SECRET.
+    private final Key signKey;
+
+    public JwtService(@Value("${jwt.secret}") String secret) {
+        this.signKey = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret));
+    }
 
     public void validateToken(final String token) {
-        Jwts.parserBuilder().setSigningKey(getSignKey()).build().parseClaimsJws(token);
+        Jwts.parserBuilder().setSigningKey(signKey).build().parseClaimsJws(token);
     }
 
     public String generateToken(String userName, Map<String, Object> claims) {
@@ -33,11 +37,6 @@ public class JwtService {
                 .setSubject(userName)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30)) // Expire dans 30 minutes
-                .signWith(getSignKey(), SignatureAlgorithm.HS256).compact();
-    }
-
-    private Key getSignKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET);
-        return Keys.hmacShaKeyFor(keyBytes);
+                .signWith(signKey, SignatureAlgorithm.HS256).compact();
     }
 }

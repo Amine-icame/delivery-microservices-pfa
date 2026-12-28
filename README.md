@@ -94,6 +94,7 @@ Chaque service métier dispose de **sa propre base PostgreSQL** (database-per-se
 ```bash
 git clone https://github.com/Amine-icame/delivery-microservices-pfa.git
 cd delivery-microservices-pfa
+cp .env.example .env   # puis renseigner POSTGRES_PASSWORD et JWT_SECRET
 docker compose up --build
 ```
 
@@ -123,14 +124,15 @@ docker compose down -v
 
 1. Démarrer au minimum **Postgres**, **Eureka** et **Zipkin** (via Compose ou installés localement).
 2. Créer les bases listées dans `docker-data/init.sql`.
-3. Lancer un service depuis son module Maven :
+3. Copier `.env.example` en `.env` à la racine et remplir les valeurs.
+4. Lancer un service depuis son module Maven :
 
 ```bash
 cd delivery-microservices/identity-service/identity-service
 ./mvnw spring-boot:run
 ```
 
-4. Front en mode dev :
+5. Front en mode dev :
 
 ```bash
 cd delivery-frontend
@@ -204,7 +206,7 @@ curl http://localhost:8080/order-service/api/orders/track/<TRACKING_NUMBER>
 
 ## Pistes d'amélioration
 
-- [ ] Extraire les secrets (mot de passe Postgres, clé JWT) vers un fichier `.env` non versionné
+- [x] Extraire les secrets (mot de passe Postgres, clé JWT) vers un fichier `.env` non versionné
 - [ ] Healthchecks Compose + attente explicite d'Eureka/Config avant le démarrage des services métier
 - [ ] Remplacer les `System.out.println` du filtre gateway par un logger structuré
 - [ ] Tests d'intégration (Testcontainers) sur le parcours login → commande → livraison

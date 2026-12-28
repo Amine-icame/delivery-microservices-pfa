@@ -6,7 +6,7 @@ services:
     container_name: delivery-postgres
     environment:
       - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=admin
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Copier .env.example en .env}
     ports:
       - "5432:5432"
     volumes:
@@ -54,6 +54,7 @@ services:
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
       - SPRING_ZIPKIN_BASE_URL=http://zipkin:9411
       - LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_CLOUD_GATEWAY=TRACE
+      - JWT_SECRET=${JWT_SECRET:?Copier .env.example en .env}
     depends_on:
       - discovery-service
     networks:
@@ -66,7 +67,8 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/db_delivery_auth
-      - SPRING_DATASOURCE_PASSWORD=admin
+      - JWT_SECRET=${JWT_SECRET:?Copier .env.example en .env}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Copier .env.example en .env}
       - SPRING_ZIPKIN_BASE_URL=http://zipkin:9411
     depends_on:
       - postgres
@@ -81,7 +83,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/db_delivery_customer
-      - SPRING_DATASOURCE_PASSWORD=admin
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Copier .env.example en .env}
       - SPRING_ZIPKIN_BASE_URL=http://zipkin:9411
     depends_on:
       - postgres
@@ -96,7 +98,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/db_delivery_product
-      - SPRING_DATASOURCE_PASSWORD=admin
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Copier .env.example en .env}
       - SPRING_ZIPKIN_BASE_URL=http://zipkin:9411
     depends_on:
       - postgres
@@ -111,7 +113,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/db_delivery_order
-      - SPRING_DATASOURCE_PASSWORD=admin
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Copier .env.example en .env}
       - SPRING_ZIPKIN_BASE_URL=http://zipkin:9411
     depends_on:
       - postgres
@@ -126,7 +128,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-service:8761/eureka/
       - EUREKA_INSTANCE_PREFER_IP_ADDRESS=true
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/db_delivery_logistics
-      - SPRING_DATASOURCE_PASSWORD=admin
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:?Copier .env.example en .env}
       - SPRING_ZIPKIN_BASE_URL=http://zipkin:9411
     depends_on:
       - postgres

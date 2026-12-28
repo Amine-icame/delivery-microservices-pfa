@@ -34,3 +34,6 @@ docker-data/postgres-data/ # On ne pousse pas la BDD sur GitHub !
 # --- SYSTEME ---
 .DS_Store
 Thumbs.db
+
+# --- SECRETS ---
+.env
